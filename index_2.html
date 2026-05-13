@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TMP Merch Pricing Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tmp-black: #000000;
+    --tmp-white: #ffffff;
+    --tmp-blue: #73d0fc;
+    --tmp-yellow: #fdf279;
+    --tmp-green: #7bf9aa;
+    --tmp-lavender: #ea8afd;
+    --tmp-red: #ff3131;
+    --tmp-cream: #fefce8;
+    --tmp-page: #fafafa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--tmp-page);
+    color: var(--tmp-black);
+    padding: 24px 16px;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .happiness {
+    font-family: 'Sniglet', 'Comic Sans MS', cursive;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Browser window frame — TMP signature visual */
+  .window {
+    background: var(--tmp-white);
+    border: 2.5px solid var(--tmp-black);
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--tmp-yellow);
+    overflow: hidden;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .window-bar {
+    background: var(--tmp-white);
+    border-bottom: 2.5px solid var(--tmp-black);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--tmp-black);
+  }
+  .dot.r { background: var(--tmp-red); }
+  .dot.y { background: var(--tmp-yellow); }
+  .dot.g { background: var(--tmp-green); }
+
+  .window-title {
+    margin-left: 12px;
+    font-size: 13px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .window-body {
+    padding: 28px 28px 32px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: left;
+    padding: 16px 0 8px;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 64px);
+    line-height: 0.95;
+    margin-bottom: 8px;
+    color: var(--tmp-black);
+  }
+  .hero .tagline {
+    font-size: 16px;
+    color: #555;
+    margin-top: 12px;
+    max-width: 540px;
+  }
+  .asterisk {
+    display: inline-block;
+    color: var(--tmp-blue);
+    font-size: 0.7em;
+    transform: translateY(-0.15em);
+    margin-left: 4px;
+  }
+
+  /* Section labels */
+  .section-label {
+    font-family: 'Sniglet', cursive;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label .badge {
+    background: var(--tmp-yellow);
+    border: 2px solid var(--tmp-black);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-size: 14px;
+  }
+
+  /* Input grid */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .input-card {
+    background: var(--tmp-white);
+    border: 2px solid var(--tmp-black);
+    border-radius: 16px;
+    padding: 14px 16px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--tmp-blue);
+  }
+
+  .input-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+  }
+
+  .input-card .hint {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-row .symbol {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #666;
+  }
+
+  input[type="number"] {
+    flex: 1;
+    width: 100%;
+    border: 1.5px solid var(--tmp-black);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    background: var(--tmp-white);
+    color: var(--tmp-black);
+    outline: none;
+    transition: background 0.15s;
+  }
+  input[type="number"]:focus {
+    background: var(--tmp-yellow);
+  }
+
+  /* Slider */
+  .slider-card {
+    grid-column: 1 / -1;
+    background: var(--tmp-blue);
+    border: 2px solid var(--tmp-black);
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .slider-header label {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .slider-value {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    background: var(--tmp-white);
+    border: 2px solid var(--tmp-black);
+    border-radius: 12px;
+    padding: 4px 14px;
+    min-width: 70px;
+    text-align: center;
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 8px;
+    background: var(--tmp-white);
+    border: 2px solid var(--tmp-black);
+    border-radius: 10px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--tmp-lavender);
+    border: 2.5px solid var(--tmp-black);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--tmp-lavender);
+    border: 2.5px solid var(--tmp-black);
+    cursor: pointer;
+  }
+
+  /* Results - big number cards */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .result-card {
+    border: 2.5px solid var(--tmp-black);
+    border-radius: 18px;
+    padding: 18px 20px;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+  .result-card:hover { transform: translateY(-3px); }
+  .result-card .label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+  .result-card .value {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .result-card .sub {
+    font-size: 11px;
+    margin-top: 4px;
+    opacity: 0.7;
+  }
+  .result-card.cost { background: var(--tmp-white); }
+  .result-card.price { background: var(--tmp-yellow); }
+  .result-card.profit { background: var(--tmp-green); }
+  .result-card.break { background: var(--tmp-lavender); }
+
+  /* Tier cards */
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .tier-card {
+    border: 2.5px solid var(--tmp-black);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .tier-card .tier-name {
+    font-family: 'Sniglet', cursive;
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .tier-card .tier-price {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 6px 0;
+  }
+  .tier-card .tier-meta {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .tier-card .tier-desc {
+    font-size: 12px;
+    opacity: 0.75;
+    line-height: 1.4;
+  }
+  .tier-card.community { background: var(--tmp-blue); }
+  .tier-card.standard { background: var(--tmp-yellow); }
+  .tier-card.premium { background: var(--tmp-lavender); }
+
+  /* Scenario */
+  .scenario {
+    background: var(--tmp-cream);
+    border: 2.5px solid var(--tmp-black);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .scenario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .scenario-header .units-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scenario-header input {
+    width: 90px;
+    text-align: center;
+  }
+  .scenario-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .stat-box {
+    background: var(--tmp-white);
+    border: 2px solid var(--tmp-black);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat-box .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .stat-box .value {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .stat-box.mission .value { color: #1a8848; }
+
+  /* Footer note */
+  .footer-note {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #888;
+  }
+  .footer-note .heart { color: var(--tmp-red); }
+
+  /* Asterisk decorations */
+  .deco-asterisk {
+    position: absolute;
+    font-size: 32px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (max-width: 600px) {
+    .window-body { padding: 20px 18px; }
+    .scenario-stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO WINDOW -->
+  <div class="window">
+    <div class="window-bar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="window-title">themeechieproject.com / merch-calc</span>
+    </div>
+    <div class="window-body">
+      <div class="hero">
+        <h1 class="happiness">merch pricing calc<span class="asterisk">✱</span></h1>
+        <p class="tagline">cost in, mission out. price your drops with confidence — every dollar funds the work.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUTS WINDOW -->
+  <div class="window">
+    <div class="window-bar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="window-title">inputs.tmp</span>
+    </div>
+    <div class="window-body">
+      <div class="section-label happiness">your costs <span class="badge">01</span></div>
+      <div class="input-grid">
+
+        <div class="input-card">
+          <label>unit cost</label>
+          <div class="hint">blank product price</div>
+          <div class="input-row"><span class="symbol">$</span><input type="number" id="unit-cost" value="8.50" step="0.25" min="0" /></div>
+        </div>
+
+        <div class="input-card">
+          <label>print / decoration</label>
+          <div class="hint">screen print, embroidery, etc.</div>
+          <div class="input-row"><span class="symbol">$</span><input type="number" id="print-cost" value="3.50" step="0.25" min="0" /></div>
+        </div>
+
+        <div class="input-card">
+          <label>shipping (inbound)</label>
+          <div class="hint">cost to get it to you, per unit</div>
+          <div class="input-row"><span class="symbol">$</span><input type="number" id="ship-cost" value="1.25" step="0.25" min="0" /></div>
+        </div>
+
+        <div class="input-card">
+          <label>packaging</label>
+          <div class="hint">poly mailer, hang tag, sticker</div>
+          <div class="input-row"><span class="symbol">$</span><input type="number" id="pack-cost" value="0.75" step="0.25" min="0" /></div>
+        </div>
+
+        <div class="input-card">
+          <label>processing fee</label>
+          <div class="hint">stripe / shopify percentage</div>
+          <div class="input-row"><input type="number" id="proc-fee" value="2.9" step="0.1" min="0" /><span class="symbol">%</span></div>
+        </div>
+
+        <div class="input-card">
+          <label>platform fee</label>
+          <div class="hint">flat fee per transaction</div>
+          <div class="input-row"><span class="symbol">$</span><input type="number" id="plat-fee" value="0.30" step="0.05" min="0" /></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-header">
+            <label>target margin — funds the mission</label>
+            <div class="slider-value"><span id="margin-out">50</span>%</div>
+          </div>
+          <input type="range" id="margin" min="0" max="80" value="50" step="5" />
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS WINDOW -->
+  <div class="window">
+    <div class="window-bar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="window-title">results.tmp</span>
+    </div>
+    <div class="window-body">
+      <div class="section-label happiness">the breakdown <span class="badge">02</span></div>
+
+      <div class="results-grid">
+        <div class="result-card cost">
+          <div class="label">true cost / unit</div>
+          <div class="value" id="true-cost">$14.00</div>
+          <div class="sub">all-in per item</div>
+        </div>
+        <div class="result-card price">
+          <div class="label">suggested price</div>
+          <div class="value" id="suggested-price">$28.00</div>
+          <div class="sub">rounded to $.50</div>
+        </div>
+        <div class="result-card profit">
+          <div class="label">profit / unit</div>
+          <div class="value" id="profit-unit">$14.00</div>
+          <div class="sub">to the mission</div>
+        </div>
+        <div class="result-card break">
+          <div class="label">break-even</div>
+          <div class="value" id="breakeven">10</div>
+          <div class="sub">units to recoup</div>
+        </div>
+      </div>
+
+      <div class="section-label happiness" style="margin-top:8px;">pricing tiers <span class="badge">03</span></div>
+
+      <div class="tier-grid">
+        <div class="tier-card community">
+          <div class="tier-name">community</div>
+          <div class="tier-price" id="tier-community">$24.00</div>
+          <div class="tier-meta" id="tier-community-meta">42% margin</div>
+          <div class="tier-desc">accessible price for wider reach. invites everyone in.</div>
+        </div>
+        <div class="tier-card standard">
+          <div class="tier-name">standard</div>
+          <div class="tier-price" id="tier-standard">$28.00</div>
+          <div class="tier-meta" id="tier-standard-meta">50% margin</div>
+          <div class="tier-desc">the sweet spot. sustainable, funds the work, fair price.</div>
+        </div>
+        <div class="tier-card premium">
+          <div class="tier-name">premium</div>
+          <div class="tier-price" id="tier-premium">$35.00</div>
+          <div class="tier-meta" id="tier-premium-meta">60% margin</div>
+          <div class="tier-desc">limited drops, elevated pieces. funds the big stuff.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARIO WINDOW -->
+  <div class="window">
+    <div class="window-bar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="window-title">scenario.tmp</span>
+    </div>
+    <div class="window-body">
+      <div class="section-label happiness">what if we sold... <span class="badge">04</span></div>
+      <div class="scenario">
+        <div class="scenario-header">
+          <div style="font-size:14px; font-weight:600; color:#555;">at the suggested price of <strong><span id="ref-price">$28.00</span></strong></div>
+          <div class="units-input">
+            <label style="font-size:13px; font-weight:600;">units sold</label>
+            <input type="number" id="units" value="50" min="1" step="10" />
+          </div>
+        </div>
+        <div class="scenario-stats">
+          <div class="stat-box">
+            <div class="label">total revenue</div>
+            <div class="value" id="total-rev">$1,400</div>
+          </div>
+          <div class="stat-box mission">
+            <div class="label">mission funds raised</div>
+            <div class="value" id="total-profit">$700</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    built for the meechie project <span class="heart">♥</span> where faith meets fun
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const fmt = (n) => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fmtRound = (n) => '$' + Math.round(n).toLocaleString();
+
+  const ids = ['unit-cost','print-cost','ship-cost','pack-cost','proc-fee','plat-fee','margin','units'];
+  const get = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+  function priceForMargin(baseCost, procPct, platFee, margin) {
+    const denom = Math.max(0.01, 1 - margin - procPct);
+    let price = (baseCost + platFee) / denom;
+    return Math.ceil(price * 2) / 2;
+  }
+
+  function actualMargin(price, baseCost, procPct, platFee) {
+    if (price <= 0) return 0;
+    const profit = price - (baseCost + price * procPct + platFee);
+    return profit / price;
+  }
+
+  function calc() {
+    const unit = get('unit-cost');
+    const print = get('print-cost');
+    const ship = get('ship-cost');
+    const pack = get('pack-cost');
+    const procPct = get('proc-fee') / 100;
+    const platFee = get('plat-fee');
+    const margin = get('margin') / 100;
+    const units = Math.max(1, get('units'));
+
+    const baseCost = unit + print + ship + pack;
+
+    const price = priceForMargin(baseCost, procPct, platFee, margin);
+    const procCost = price * procPct + platFee;
+    const trueCost = baseCost + procCost;
+    const profit = price - trueCost;
+
+    document.getElementById('margin-out').textContent = Math.round(margin * 100);
+    document.getElementById('true-cost').textContent = fmt(trueCost);
+    document.getElementById('suggested-price').textContent = fmt(price);
+    document.getElementById('profit-unit').textContent = fmt(profit);
+    document.getElementById('ref-price').textContent = fmt(price);
+
+    // Break-even: how many units to cover the upfront cost of one batch
+    // Treating baseCost * 10 as a typical small batch outlay
+    const breakeven = profit > 0 ? Math.ceil((baseCost * 10) / profit) : '—';
+    document.getElementById('breakeven').textContent = breakeven;
+
+    // Tiers - fixed margin targets
+    const tiers = [
+      { id: 'community', margin: 0.40 },
+      { id: 'standard', margin: 0.55 },
+      { id: 'premium', margin: 0.65 }
+    ];
+    tiers.forEach(t => {
+      const p = priceForMargin(baseCost, procPct, platFee, t.margin);
+      const m = actualMargin(p, baseCost, procPct, platFee);
+      document.getElementById('tier-' + t.id).textContent = fmt(p);
+      document.getElementById('tier-' + t.id + '-meta').textContent = Math.round(m * 100) + '% margin · ' + fmt(p - (baseCost + p * procPct + platFee)) + ' to mission';
+    });
+
+    // Scenario
+    document.getElementById('total-rev').textContent = fmtRound(price * units);
+    document.getElementById('total-profit').textContent = fmtRound(profit * units);
+  }
+
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+  calc();
+})();
+</script>
+
+</body>
+</html>
